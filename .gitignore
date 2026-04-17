@@ -40,8 +40,12 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Local Netlify folder
-.netlify
-
 # Local Claude Code config
 .claude
+
+# Obsidian vaults & local notes
+.obsidian
+Stress
+graphify-out
+2026-04-17.md
+test.json
