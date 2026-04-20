@@ -63,7 +63,10 @@ export async function assessPronunciation(
           return reject(new Error('No speech detected. Please speak clearly and try again.'))
         }
         if (result.reason !== sdk.ResultReason.RecognizedSpeech) {
-          return reject(new Error(`Recognition failed: ${sdk.ResultReason[result.reason]}`))
+          const details = sdk.CancellationDetails.fromResult(result)
+          const msg = `Recognition failed: ${sdk.ResultReason[result.reason]} | reason=${sdk.CancellationReason[details.reason]} | code=${sdk.CancellationErrorCode[details.errorCode]} | ${details.errorDetails}`
+          console.error('[azurePronunciation]', msg)
+          return reject(new Error(msg))
         }
 
         const pronResult = sdk.PronunciationAssessmentResult.fromResult(result)

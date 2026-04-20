@@ -35,6 +35,8 @@ export default async function handler(
       return res.status(400).json({ error: 'Audio exceeds 5 MB limit' })
     }
 
+    const header = audioBuffer.slice(0, 12).toString('hex')
+    console.log(`[pronunciation] buf=${audioBuffer.length}b header=${header}`)
     const result = await assessPronunciation(audioBuffer, referenceText.trim())
     return res.status(200).json(result)
   } catch (err: any) {
