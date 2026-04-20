@@ -1,6 +1,10 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
 import type { AccentCode, Gender, Speed } from '../lib/types'
+import { idbGet, idbSet } from '../lib/audioCache'
+
+// Persists ArrayBuffers across component remounts within the same page session
+const moduleAudioCache = new Map<string, ArrayBuffer>()
 
 interface Accent {
   code: AccentCode
@@ -77,23 +81,49 @@ export default function TTSControls({ sentence }: Props) {
     if (!sentence.trim()) return
     setError(null)
     setUsingFallback(false)
-    const cacheKey = `${sentence}|${accent}|${gender}|${speed}`
-    const cached   = audioCacheRef.current.get(cacheKey)
-    if (cached) { startPlayback(cached); return }
+
+    const normalizedText = sentence.trim().toLowerCase()
+    const cacheKey = `${normalizedText}|${accent}|${gender}|${speed}`
+
+    // Layer 1: blob URL cache (component mount lifetime)
+    const cachedUrl = audioCacheRef.current.get(cacheKey)
+    if (cachedUrl) { startPlayback(cachedUrl); return }
+
+    // Layer 2: module-level ArrayBuffer cache (page session lifetime)
+    const moduleBuf = moduleAudioCache.get(cacheKey)
+    if (moduleBuf) {
+      const url = URL.createObjectURL(new Blob([moduleBuf], { type: 'audio/mpeg' }))
+      audioCacheRef.current.set(cacheKey, url)
+      startPlayback(url)
+      return
+    }
 
     setLoading(true)
     try {
+      // Layer 3: IndexedDB (cross-session persistent)
+      const idbBuf = await idbGet(cacheKey)
+      if (idbBuf) {
+        moduleAudioCache.set(cacheKey, idbBuf)
+        const url = URL.createObjectURL(new Blob([idbBuf], { type: 'audio/mpeg' }))
+        audioCacheRef.current.set(cacheKey, url)
+        startPlayback(url)
+        return
+      }
+
+      // Layer 4: fetch from API
       const res = await fetch('/api/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: sentence, voice: { accent, gender }, speed }),
+        body: JSON.stringify({ text: normalizedText, voice: { accent, gender }, speed }),
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
         throw new Error(data.error ?? `Server error ${res.status}`)
       }
-      const blob = await res.blob()
-      const url  = URL.createObjectURL(blob)
+      const buf = await res.arrayBuffer()
+      moduleAudioCache.set(cacheKey, buf)
+      idbSet(cacheKey, buf) // fire-and-forget
+      const url = URL.createObjectURL(new Blob([buf], { type: 'audio/mpeg' }))
       audioCacheRef.current.set(cacheKey, url)
       startPlayback(url)
     } catch (err: any) {

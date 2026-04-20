@@ -62,7 +62,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(400).json({ error: 'Invalid speed. Use 0.75, 1.0 or 1.25' })
   }
 
-  const cacheKey = `${text}|${voice.accent}|${voice.gender}|${speed}`
+  const normalizedText = text.trim().toLowerCase()
+  const cacheKey = `${normalizedText}|${voice.accent}|${voice.gender}|${speed}`
   const cached   = cacheGet(cacheKey)
   if (cached) {
     res.setHeader('Content-Type', 'audio/mpeg')
@@ -71,7 +72,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const audioBuffer = await azureTTS(text.trim(), voice.accent, voice.gender, speed)
+    const audioBuffer = await azureTTS(normalizedText, voice.accent, voice.gender, speed)
     cacheSet(cacheKey, audioBuffer)
 
     res.setHeader('Content-Type', 'audio/mpeg')

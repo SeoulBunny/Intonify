@@ -13,12 +13,6 @@ import PronunciationFeedback, { AttemptSnapshot } from '../components/Pronunciat
 export default function Home() {
   const [sentence, setSentence] = useState('')
   const [mode, setMode] = useState<'full' | 'contracted'>('full')
-  const [darkMode, setDarkMode] = useState(false)
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode)
-  }, [darkMode])
-
   const [showClauses, setShowClauses] = useState(false)
   const [result, setResult] = useState<AnalysisResult | null>(null)
   const [loading, setLoading] = useState(false)
@@ -115,48 +109,10 @@ export default function Home() {
         <title>Intonify – English Stress & Intonation</title>
         <meta name="description" content="Learn English pronunciation through stress and intonation analysis" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
+
       </Head>
 
       <div className="min-h-screen bg-indigo-50 dark:bg-zinc-950" style={{ fontFamily: "'Poppins', sans-serif" }}>
-        {/* Header */}
-        <header className="bg-white/90 dark:bg-zinc-900/95 backdrop-blur border-b border-indigo-200 dark:border-zinc-800 sticky top-0 z-40">
-          <div className="max-w-3xl mx-auto px-5 py-4 flex items-center justify-between">
-            <div>
-              <h1 className="text-lg font-bold text-indigo-900 dark:text-white tracking-tight">
-                Intonify
-              </h1>
-              <p className="text-xs text-indigo-400 dark:text-zinc-500 -mt-0.5">English stress & intonation</p>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 dark:bg-blue-950/60 text-green-700 dark:text-blue-400 border border-green-200 dark:border-blue-800/60">
-                AI-Powered
-              </span>
-              <button
-                onClick={() => setDarkMode((d) => !d)}
-                className="p-2 rounded-lg text-indigo-400 dark:text-zinc-500 hover:bg-indigo-100 dark:hover:bg-zinc-800 transition-colors duration-200 cursor-pointer"
-                title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-                aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              >
-                {darkMode ? (
-                  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 3a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1zm0 15a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1zm9-6a1 1 0 0 1-1 1h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1zM4 12a1 1 0 0 1-1 1H2a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1zm14.95-6.364a1 1 0 0 1 0 1.414l-.707.707a1 1 0 1 1-1.414-1.414l.707-.707a1 1 0 0 1 1.414 0zM6.757 17.657a1 1 0 0 1 0 1.414l-.707.707a1 1 0 1 1-1.414-1.414l.707-.707a1 1 0 0 1 1.414 0zm11.9 1.414a1 1 0 0 1-1.414 0l-.707-.707a1 1 0 1 1 1.414-1.414l.707.707a1 1 0 0 1 0 1.414zM6.757 6.343a1 1 0 0 1-1.414 0l-.707-.707A1 1 0 0 1 6.05 4.222l.707.707a1 1 0 0 1 0 1.414zM12 7a5 5 0 1 1 0 10A5 5 0 0 1 12 7z"/>
-                  </svg>
-                ) : (
-                  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
-                  </svg>
-                )}
-              </button>
-            </div>
-          </div>
-        </header>
-
         <main className="max-w-3xl mx-auto px-5 py-8 space-y-5">
 
           {/* Input Section */}
